@@ -1,0 +1,268 @@
+<div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[95vh] overflow-y-auto">
+    <div class="p-6">
+      <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">
+        {{ vehiculo ? 'Editar Vehículo' : 'Agregar Nuevo Vehículo' }}
+      </h3>
+      
+      <form (ngSubmit)="onSubmit()" #formulario="ngForm" class="space-y-4">
+        <div>
+          <label for="codigo" class="block text-sm font-medium text-gray-700 mb-2">
+            Código:
+          </label>
+          <input 
+            type="text" 
+            id="codigo" 
+            name="codigo"
+            [(ngModel)]="vehiculoForm.codigo" 
+            required
+            placeholder="Ej: VH001"
+            class="input-field">
+        </div>
+
+        <div>
+          <label for="marca" class="block text-sm font-medium text-gray-700 mb-2">
+            Marca:
+          </label>
+          <input 
+            type="text" 
+            id="marca" 
+            name="marca"
+            [(ngModel)]="vehiculoForm.marca" 
+            required
+            placeholder="Ej: Toyota"
+            class="input-field">
+        </div>
+
+        <div>
+          <label for="placa" class="block text-sm font-medium text-gray-700 mb-2">
+            Placa:
+          </label>
+          <input 
+            type="text" 
+            id="placa" 
+            name="placa"
+            [(ngModel)]="vehiculoForm.placa" 
+            required
+            placeholder="Ej: ABC-123"
+            class="input-field">
+        </div>
+
+        <div>
+          <label for="tipo" class="block text-sm font-medium text-gray-700 mb-2">
+            Tipo de Vehículo:
+          </label>
+          <select 
+            id="tipo" 
+            name="tipo"
+            [(ngModel)]="vehiculoForm.tipo" 
+            (ngModelChange)="onTipoChange()"
+            required
+            class="input-field">
+            <option value="">Seleccionar tipo</option>
+            @for (tipo of tiposVehiculo; track tipo) {
+              <option [value]="tipo">{{ tipo }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label for="anio" class="block text-sm font-medium text-gray-700 mb-2">
+            Año:
+          </label>
+          <input 
+            type="number" 
+            id="anio" 
+            name="anio"
+            [(ngModel)]="vehiculoForm.anio" 
+            required
+            min="1990"
+            max="2025"
+            placeholder="2023"
+            class="input-field">
+        </div>
+
+        <div>
+          <label for="disponible" class="block text-sm font-medium text-gray-700 mb-2">
+            Estado:
+          </label>
+          <select 
+            id="disponible" 
+            name="disponible"
+            [(ngModel)]="vehiculoForm.disponible"
+            class="input-field">
+            <option [value]="true">Disponible</option>
+            <option [value]="false">No Disponible</option>
+          </select>
+        </div>
+
+        <!-- Sección de Imágenes -->
+        <div class="border-t border-gray-200 pt-4">
+          <h4 class="text-lg font-semibold text-gray-900 mb-4">Imágenes del Vehículo</h4>
+          
+          <!-- Subida de imagen personalizada -->
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-2">
+              Imagen del Vehículo:
+            </label>
+            <div class="flex items-center space-x-4">
+              <input 
+                type="file" 
+                accept="image/*" 
+                (change)="onFileSelected($event)"
+                class="hidden" 
+                id="fileInput">
+              <label 
+                for="fileInput" 
+                class="btn-secondary cursor-pointer">
+                <svg class="w-5 h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                </svg>
+                Subir Imagen
+              </label>
+              @if (vehiculoForm.imagen) {
+                <div class="flex-shrink-0">
+                  <img [src]="vehiculoForm.imagen" alt="Imagen del vehículo" 
+                       (click)="mostrarImagenGrande(vehiculoForm.imagen)"
+                       class="w-32 h-24 object-cover rounded-lg border border-gray-300 cursor-pointer hover:opacity-80 transition-opacity duration-200 shadow-md hover:shadow-lg">
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Vista previa del tipo de vehículo -->
+          @if (vehiculoForm.tipo) {
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-2">
+                Vista previa del tipo "{{ vehiculoForm.tipo }}":
+              </label>
+              <div class="flex items-center space-x-4">
+                <img [src]="getImagenTipoVehiculo(vehiculoForm.tipo)" 
+                     [alt]="'Imagen de ' + vehiculoForm.tipo"
+                     (click)="mostrarImagenGrande(getImagenTipoVehiculo(vehiculoForm.tipo))"
+                     class="w-40 h-28 object-cover rounded-lg border border-gray-300 cursor-pointer hover:opacity-80 transition-opacity duration-200 shadow-md hover:shadow-lg">
+                <div class="text-sm text-gray-600">
+                  <p class="font-medium">{{ vehiculoForm.tipo }}</p>
+                  <p>Imagen de referencia</p>
+                  <p class="text-xs text-gray-500 mt-1">Click para ampliar</p>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Notas -->
+        <div class="mb-6">
+          <label for="notas" class="block text-sm font-medium text-gray-700 mb-2">
+            Notas y Observaciones:
+          </label>
+          <textarea 
+            id="notas"
+            [(ngModel)]="vehiculoForm.notas" 
+            name="notas"
+            rows="3"
+            class="input-field"
+            placeholder="Ingrese notas sobre el estado del vehículo, daños, mantenimiento, etc.">
+          </textarea>
+        </div>
+
+        <!-- Fotos de daños -->
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Fotos de Daños y Rayones:
+          </label>
+          
+          <!-- Subida de múltiples archivos -->
+          <div class="mb-4">
+            <input
+              type="file"
+              accept="image/*"
+              multiple
+              (change)="onDanosSelected($event)"
+              class="hidden"
+              id="danosInput">
+            <label
+              for="danosInput"
+              class="btn-secondary cursor-pointer">
+              <svg class="w-5 h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+              </svg>
+              Subir Fotos de Daños
+            </label>
+            <p class="text-xs text-gray-500 mt-1">Puede seleccionar múltiples imágenes</p>
+          </div>
+
+          <!-- Vista previa de fotos de daños -->
+          @if (vehiculoForm.danos && vehiculoForm.danos.length > 0) {
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              @for (dano of vehiculoForm.danos; track $index) {
+                <div class="relative">
+                  <img [src]="dano" 
+                       [alt]="'Daño ' + ($index + 1)"
+                       (click)="mostrarImagenGrande(dano)"
+                       class="w-full h-32 object-cover rounded-lg cursor-pointer hover:opacity-80 transition-opacity duration-200 shadow-md hover:shadow-lg">
+                  <button 
+                    (click)="eliminarDano($index)"
+                    class="absolute top-1 right-1 bg-red-600 text-white rounded-full p-1 hover:bg-red-700 transition-colors duration-200">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                  <div class="absolute bottom-1 left-1 bg-red-600 text-white px-2 py-1 rounded text-xs font-semibold">
+                    Daño {{ $index + 1 }}
+                  </div>
+                </div>
+              }
+            </div>
+            <p class="text-sm text-gray-600 mt-2">Click en cualquier imagen para ver en tamaño completo</p>
+          }
+        </div>
+
+        <div class="flex space-x-3 pt-4 border-t border-gray-200">
+          <button 
+            type="submit" 
+            class="btn-success flex-1" 
+            [disabled]="!formulario.valid">
+            <svg class="w-5 h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+            {{ vehiculo ? 'Actualizar' : 'Guardar' }}
+          </button>
+          <button 
+            type="button" 
+            class="btn-secondary flex-1" 
+            (click)="onCancel()">
+            <svg class="w-5 h-5 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para mostrar imagen en tamaño completo -->
+@if (imagenSeleccionada) {
+  <div class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-[60] p-4" (click)="cerrarImagenGrande()">
+    <div class="relative max-w-6xl max-h-[95vh] bg-white rounded-lg shadow-2xl overflow-hidden" (click)="$event.stopPropagation()">
+      <!-- Botón de cerrar -->
+      <button 
+        (click)="cerrarImagenGrande()"
+        class="absolute top-4 right-4 z-10 bg-black bg-opacity-50 text-white rounded-full p-2 hover:bg-opacity-75 transition-all duration-200">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+      
+      <!-- Imagen -->
+      <img [src]="imagenSeleccionada" alt="Vista ampliada" class="w-full h-full object-contain">
+      
+      <!-- Información adicional -->
+      <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent text-white p-4">
+        <p class="text-sm opacity-90">Click fuera de la imagen para cerrar</p>
+      </div>
+    </div>
+  </div>
+}
